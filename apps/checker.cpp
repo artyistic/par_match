@@ -81,11 +81,11 @@ int main(void) {
 
   std::vector<Sample> testImgs = gen_templates(src, medium);
 
-  for (int i = 0; i < testImgs.size(); i++) {
-    std::string path = "./imgs/test/test_" + std::to_string(i) + ".png";
-    write_png(testImgs.at(i).templ, path);
-    std::printf("%dth image:", i);
-    print_rect(testImgs.at(i).truth);
+  for (std::size_t i = 0; i < testImgs.size(); i++) {
+    std::string out_path = "./imgs/test/test_" + std::to_string(i) + ".png";
+    write_png(testImgs[i].templ, out_path);
+    std::printf("image %zu: ", i);
+    print_rect(testImgs[i].truth);
   }
   std::cout << "hello, checker!" << std::endl;
 }

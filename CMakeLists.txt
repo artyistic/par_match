@@ -10,18 +10,29 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# Shared code: Image struct, loading, saving (image.cpp holds the stb implementation)
+set(WARNINGS -Wall -Wextra)
+
+# Image struct, loading, saving (stb lives here)
 add_library(image src/image.cpp)
 target_include_directories(image PUBLIC src)
-target_include_directories(image PRIVATE external)   # for stb_image.h
-target_compile_options(image PRIVATE -Wall -Wextra)
+target_include_directories(image PRIVATE external)   # for stb headers
+target_compile_options(image PRIVATE ${WARNINGS})
 
-# One executable per program, all linking the shared library
-add_executable(sequential apps/sequential.cpp)
-target_link_libraries(sequential PRIVATE image)
+# Shared matching code: MatchResult, cost function, helpers
+add_library(match src/match.cpp)
+target_link_libraries(match PUBLIC image)
+target_compile_options(match PRIVATE ${WARNINGS})
 
-# add_executable(parallel apps/parallel.cpp)
-# # target_link_libraries(parallel PRIVATE image parlay)
+# Sequential matcher
+add_library(sequential src/sequential.cpp)
+target_link_libraries(sequential PUBLIC match)
+target_compile_options(sequential PRIVATE ${WARNINGS})
+
+# Parallel matcher (enable once Parlay is set up)
+# add_library(parallel src/parallel.cpp)
+# target_link_libraries(parallel PUBLIC match PRIVATE parlay)
+# target_compile_options(parallel PRIVATE ${WARNINGS})
 
 add_executable(checker apps/checker.cpp)
-target_link_libraries(checker PRIVATE image)
+target_link_libraries(checker PRIVATE sequential)   # add parallel later
+target_compile_options(checker PRIVATE ${WARNINGS})

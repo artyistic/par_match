@@ -1,0 +1,13 @@
+#include <cstddef>
+#include <cstdint>
+#include "image.h"
+
+struct MatchResult {
+  std::size_t x = 0;
+  std::size_t y = 0;
+  std::uint64_t cost = 0;
+};
+
+// starting at (x, y), sad computes the absolute diff of each pixels in src and templ
+// returns the sum of absolute difference
+std::uint64_t sad(const Image& src, const Image& templ, std::size_t x, std::size_t y);
