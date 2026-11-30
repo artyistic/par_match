@@ -1,4 +1,5 @@
 #include "image.h"
+#include "sequential.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdio>
@@ -82,10 +83,14 @@ int main(void) {
   std::vector<Sample> testImgs = gen_templates(src, medium);
 
   for (std::size_t i = 0; i < testImgs.size(); i++) {
-    std::string out_path = "./imgs/test/test_" + std::to_string(i) + ".png";
-    write_png(testImgs[i].templ, out_path);
+    // std::string out_path = "./imgs/test/test_" + std::to_string(i) + ".png";
+    // write_png(testImgs[i].templ, out_path);
+    auto guess = match(src, testImgs[i].templ);
     std::printf("image %zu: ", i);
+    std::printf("\ttruth is: ");
     print_rect(testImgs[i].truth);
+    std::printf("\tsad is: ");
+    print_match(guess);
   }
   std::cout << "hello, checker!" << std::endl;
 }

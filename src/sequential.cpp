@@ -1,14 +1,24 @@
 #include "image.h"
 #include "match.h"
-#include <iostream>
-
-
+#include <cstddef>
+#include <cstdint>
 
 MatchResult match(const Image& src, const Image& templ) {
-  return MatchResult();
-}
+  std::uint64_t best_cost = std::numeric_limits<std::uint64_t>::max();
+  
+  // default return
+  MatchResult res;
 
-int main(void) {
-  std::cout << "hello, seq!" << std::endl;
-}
+  for (std::size_t row = 0; row < src.h - templ.h + 1; row++) {
+    std::printf("row: %zu\n", row);
 
+    for (std::size_t col = 0; col < src.w - templ.w + 1; col++) {
+      auto curr_sad = sad(src, templ, col, row);
+      if (curr_sad < best_cost) {
+        best_cost = curr_sad;
+        res = {col, row, best_cost};
+      }
+    }
+  }
+  return res;
+}

@@ -15,8 +15,11 @@ debug:
 	cmake -S . -B $(DEBUG_DIR) -DCMAKE_BUILD_TYPE=Debug
 	cmake --build $(DEBUG_DIR) -j
 
-run: debug
+run-debug: debug
 	build-debug/checker
+
+run: release
+	build-release/checker
 
 # clean up the png generated
 clean:

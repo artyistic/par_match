@@ -2,6 +2,13 @@
 #include <cstddef>
 #include <cstdint>
 #include "image.h"
+#include "match.h"
+#include <cinttypes>
+#include <cstdio>
+
+void print_match(const MatchResult &m) {
+  std::printf("Match(x=%zu, y=%zu, cost=%" PRIu64 ")\n", m.x, m.y, m.cost);
+}
 
 std::uint64_t sad(const Image& src, const Image& templ, std::size_t x, std::size_t y) {
   const auto w = templ.w;
