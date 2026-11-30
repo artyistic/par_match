@@ -23,5 +23,5 @@ target_link_libraries(sequential PRIVATE image)
 # add_executable(parallel apps/parallel.cpp)
 # # target_link_libraries(parallel PRIVATE image parlay)
 
-# add_executable(checker apps/checker.cpp)
-# target_link_libraries(checker PRIVATE image)
+add_executable(checker apps/checker.cpp)
+target_link_libraries(checker PRIVATE image)

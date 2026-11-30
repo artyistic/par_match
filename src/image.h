@@ -13,6 +13,7 @@ struct Rect {
   std::size_t h = 0;
 };
 
+void print_rect(const Rect &r);
 // Image represented by
 // w * h: the dim
 // pixels: a grey 8 bit row major flat vector
@@ -23,5 +24,5 @@ struct Image {
 };
 
 std::optional<Image> load_img(const std::string& path);
-// bool write_img(const std::string, Image &);
+bool write_png(const Image &img, const std::string &path);
 Image cut_template(const Image& src, Rect r);

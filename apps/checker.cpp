@@ -1,6 +1,7 @@
 #include "image.h"
 #include <cassert>
 #include <cstddef>
+#include <cstdio>
 #include <cstdlib>
 #include <iostream>
 #include <random>
@@ -24,15 +25,23 @@ struct GenOpts {
   std::size_t seed = 42;
 };
 
-std::vector<Sample> gen_templates(const Image &src, GenOpts opts) {
-  if (opts.w_range.max == 0) opts.w_range.max = src.w;
-  if (opts.h_range.max == 0) opts.h_range.max = src.h;
+void print_rect(const Rect &r) {
+  std::printf("Rect(x=%zu, y=%zu, w=%zu, h=%zu)\n", r.x, r.y, r.w, r.h);
+}
 
-  assert(opts.w_range.min >= 1 && opts.w_range.min <= opts.w_range.max && opts.w_range.max <= src.w);
-  assert(opts.h_range.min >= 1 && opts.h_range.min <= opts.h_range.max && opts.h_range.max <= src.h);
-  
+std::vector<Sample> gen_templates(const Image &src, GenOpts opts) {
+  if (opts.w_range.max == 0)
+    opts.w_range.max = src.w;
+  if (opts.h_range.max == 0)
+    opts.h_range.max = src.h;
+
+  assert(opts.w_range.min >= 1 && opts.w_range.min <= opts.w_range.max &&
+         opts.w_range.max <= src.w);
+  assert(opts.h_range.min >= 1 && opts.h_range.min <= opts.h_range.max &&
+         opts.h_range.max <= src.h);
+
   using Dist = std::uniform_int_distribution<std::size_t>;
-  
+
   // set seed
   std::mt19937_64 rng(opts.seed);
   Dist w_distrib(opts.w_range.min, opts.w_range.max);
@@ -51,11 +60,32 @@ std::vector<Sample> gen_templates(const Image &src, GenOpts opts) {
     Sample s = {cut_template(src, t), t};
     out.push_back(std::move(s));
   }
-  
-  return out;
-} 
 
+  return out;
+}
 
 int main(void) {
+  std::string path = "./imgs/grey/artemis.jpg";
+  auto loaded = load_img(path);
+  if (!loaded) {
+    std::fprintf(stderr, "can't load %s\n", path.c_str());
+    return 1;
+  }
+  Image src = std::move(*loaded);
+
+  GenOpts medium = {
+    {200, 300},
+    {200, 300},
+    5
+  };
+
+  std::vector<Sample> testImgs = gen_templates(src, medium);
+
+  for (int i = 0; i < testImgs.size(); i++) {
+    std::string path = "./imgs/test/test_" + std::to_string(i) + ".png";
+    write_png(testImgs.at(i).templ, path);
+    std::printf("%dth image:", i);
+    print_rect(testImgs.at(i).truth);
+  }
   std::cout << "hello, checker!" << std::endl;
 }
