@@ -1,5 +1,6 @@
 #include "image.h"
 #include "sequential.h"
+#include "parallel.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdio>
@@ -75,22 +76,29 @@ int main(void) {
   Image src = std::move(*loaded);
 
   GenOpts medium = {
-    {200, 300},
-    {200, 300},
+    {50, 80},
+    {50, 80},
     5
   };
 
-  std::vector<Sample> testImgs = gen_templates(src, medium);
-
+  // std::vector<Sample> testImgs = gen_templates(src, medium);
+  std::vector<Sample> testImgs;
+  testImgs.insert(testImgs.begin(), Sample{
+    cut_template(src, Rect{100, 1100, 200, 100}),
+    Rect{100, 1000, 200, 100}
+  });
   for (std::size_t i = 0; i < testImgs.size(); i++) {
-    // std::string out_path = "./imgs/test/test_" + std::to_string(i) + ".png";
-    // write_png(testImgs[i].templ, out_path);
-    auto guess = match(src, testImgs[i].templ);
-    std::printf("image %zu: ", i);
-    std::printf("\ttruth is: ");
+    std::string out_path = "./imgs/test/test_" + std::to_string(i) + ".png";
+    write_png(testImgs[i].templ, out_path);
+    auto seqGuess = match(src, testImgs[i].templ);
+    auto parGuess = par_match(src, testImgs[i].templ);
+    std::printf("image %zu: \n", i);
+    std::printf("truth is: ");
     print_rect(testImgs[i].truth);
-    std::printf("\tsad is: ");
-    print_match(guess);
+    std::printf("\tseq result: ");
+    print_match(seqGuess);
+    std::printf("\tpar result: ");
+    print_match(parGuess);
   }
-  std::cout << "hello, checker!" << std::endl;
+  std::cout << "check done!" << std::endl;
 }

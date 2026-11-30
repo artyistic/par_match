@@ -12,6 +12,17 @@ endif()
 
 set(WARNINGS -Wall -Wextra)
 
+include(FetchContent)
+FetchContent_Declare(parlaylib
+  GIT_REPOSITORY  https://github.com/cmuparlay/parlaylib.git
+  GIT_TAG         master
+)
+FetchContent_GetProperties(parlaylib)
+if(NOT parlaylib_POPULATED)
+  FetchContent_Populate(parlaylib)  
+  add_subdirectory(${parlaylib_SOURCE_DIR} EXCLUDE_FROM_ALL)
+endif()
+
 # Image struct, loading, saving (stb lives here)
 add_library(image src/image.cpp)
 target_include_directories(image PUBLIC src)
@@ -29,10 +40,11 @@ target_link_libraries(sequential PUBLIC match)
 target_compile_options(sequential PRIVATE ${WARNINGS})
 
 # Parallel matcher (enable once Parlay is set up)
-# add_library(parallel src/parallel.cpp)
-# target_link_libraries(parallel PUBLIC match PRIVATE parlay)
-# target_compile_options(parallel PRIVATE ${WARNINGS})
+add_library(parallel src/parallel.cpp)
+target_link_libraries(parallel PUBLIC match PRIVATE parlay)
+target_compile_options(parallel PRIVATE ${WARNINGS})
 
 add_executable(checker apps/checker.cpp)
-target_link_libraries(checker PRIVATE sequential)   # add parallel later
+target_link_libraries(checker PRIVATE sequential)
+target_link_libraries(checker PRIVATE parallel)
 target_compile_options(checker PRIVATE ${WARNINGS})
