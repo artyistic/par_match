@@ -17,11 +17,7 @@ FetchContent_Declare(parlaylib
   GIT_REPOSITORY  https://github.com/cmuparlay/parlaylib.git
   GIT_TAG         master
 )
-FetchContent_GetProperties(parlaylib)
-if(NOT parlaylib_POPULATED)
-  FetchContent_Populate(parlaylib)  
-  add_subdirectory(${parlaylib_SOURCE_DIR} EXCLUDE_FROM_ALL)
-endif()
+FetchContent_MakeAvailable(parlaylib)
 
 # Image struct, loading, saving (stb lives here)
 add_library(image src/image.cpp)

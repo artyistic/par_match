@@ -3,6 +3,8 @@
 RELEASE_DIR := build-release
 DEBUG_DIR   := build-debug
 
+num_samples ?= 10
+
 .PHONY: all release debug clean distclean
 
 all: release
@@ -19,7 +21,7 @@ run-debug: debug
 	build-debug/checker
 
 run: release
-	build-release/checker
+	build-release/checker $(num_samples)
 
 # clean up the png generated
 clean:

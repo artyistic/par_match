@@ -1,11 +1,11 @@
 #include "image.h"
+#include "match.h"
 #include "sequential.h"
 #include "parallel.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <random>
 #include <vector>
 
@@ -66,7 +66,18 @@ std::vector<Sample> gen_templates(const Image &src, GenOpts opts) {
   return out;
 }
 
-int main(void) {
+int main(int argc, char** argv) {
+  // Usage: checker [n]   (n = number of samples, default 5)
+  std::size_t n = 5;
+  if (argc > 1) {
+    try {
+      n = std::stoul(argv[1]);
+    } catch (const std::exception &) {
+      std::fprintf(stderr, "usage: %s [num_samples]\n", argv[0]);
+      return 1;
+    }
+  }
+
   std::string path = "./imgs/grey/artemis.jpg";
   auto loaded = load_img(path);
   if (!loaded) {
@@ -76,29 +87,32 @@ int main(void) {
   Image src = std::move(*loaded);
 
   GenOpts medium = {
-    {50, 80},
-    {50, 80},
-    5
+    {100, 200},
+    {100, 200},
+    n,
   };
 
-  // std::vector<Sample> testImgs = gen_templates(src, medium);
-  std::vector<Sample> testImgs;
-  testImgs.insert(testImgs.begin(), Sample{
-    cut_template(src, Rect{100, 1100, 200, 100}),
-    Rect{100, 1000, 200, 100}
-  });
-  for (std::size_t i = 0; i < testImgs.size(); i++) {
-    std::string out_path = "./imgs/test/test_" + std::to_string(i) + ".png";
-    write_png(testImgs[i].templ, out_path);
-    auto seqGuess = match(src, testImgs[i].templ);
-    auto parGuess = par_match(src, testImgs[i].templ);
-    std::printf("image %zu: \n", i);
-    std::printf("truth is: ");
-    print_rect(testImgs[i].truth);
-    std::printf("\tseq result: ");
-    print_match(seqGuess);
-    std::printf("\tpar result: ");
-    print_match(parGuess);
+  std::vector<Sample> samples = gen_templates(src, medium);
+
+  std::size_t mismatches = 0;
+
+  for (std::size_t i = 0; i < samples.size(); i++) {
+    auto truth = samples[i].truth;
+    auto parGuess = par_match(src, samples[i].templ);
+    bool same = truth.x == parGuess.x && truth.y == parGuess.y && 0 == parGuess.cost;
+
+    std::printf("image %zu: ", i);
+    if (!same) {
+      std::printf("MISMATCH\n");
+      std::printf("truth is: ");
+      print_rect(samples[i].truth);
+      std::printf("\tpar result: ");
+      print_match(parGuess);
+      mismatches++;
+    } else {
+      std::printf("passed\n");
+    }
   }
-  std::cout << "check done!" << std::endl;
+    std::printf("check done: %zu/%zu matched\n", samples.size() - mismatches, samples.size());
+  return mismatches == 0 ? 0 : 1;
 }
