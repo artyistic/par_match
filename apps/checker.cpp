@@ -161,7 +161,7 @@ int main(int argc, char **argv) {
   };
   std::vector<Sample> samples = gen_templates(src, opts);
 
-  MatchFn fn = (args.impl == "seq") ? match : par_match;
+  MatchFn fn = (args.impl == "seq") ? match_pruned : par_match;
 
   std::printf("impl=%s", args.impl.c_str());
   if (args.impl == "par") std::printf(" workers=%zu", par_num_workers());

@@ -30,3 +30,4 @@ clean:
 distclean:
 	rm -rf build-debug
 	rm -rf build-release
+	rm -rf build

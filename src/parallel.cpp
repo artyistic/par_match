@@ -11,6 +11,7 @@ int min_element(std::vector<int> nums) {
   return *it;
 }
 std::size_t par_num_workers() {return parlay::num_workers();};
+
 MatchResult par_match(const Image &src, const Image &templ) {
   auto c = (src.w - templ.w + 1);
   auto r = (src.h - templ.h + 1);

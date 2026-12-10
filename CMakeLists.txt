@@ -44,3 +44,8 @@ add_executable(checker apps/checker.cpp)
 target_link_libraries(checker PRIVATE sequential)
 target_link_libraries(checker PRIVATE parallel)
 target_compile_options(checker PRIVATE ${WARNINGS})
+
+add_executable(sanity apps/sanity-check.cpp)
+target_link_libraries(sanity PRIVATE sequential)
+target_link_libraries(sanity PRIVATE parallel)
+target_compile_options(sanity PRIVATE ${WARNINGS})
