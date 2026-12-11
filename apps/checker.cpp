@@ -2,7 +2,6 @@
 #include "match.h"
 #include "parallel.h"
 #include "sequential.h"
-
 #include <algorithm>
 #include <cassert>
 #include <chrono>
@@ -194,6 +193,10 @@ int main(int argc, char **argv) {
 
     std::printf("sample %3zu (%zux%zu): %10.3f ms  %s\n", i, s.truth.w, s.truth.h, ms,
                 ok ? "ok" : "MISMATCH");
+    
+ 
+    std::printf("percentage=%.2f%%\n", m.pct_compared);
+    print_match(m);
     if (!ok) {
       std::printf("\ttruth:  ");
       print_rect(s.truth);
