@@ -11,7 +11,6 @@
 #include <utility>
 #include <vector>
 
-
 struct Sample {
   Image templ;
   Rect truth;
@@ -76,11 +75,7 @@ int main(void) {
   }
   Image src = std::move(*loaded);
 
-  GenOpts medium = {
-    {50, 80},
-    {50, 80},
-    5
-  };
+  GenOpts medium = {{50, 80}, {50, 80}, 5};
 
   std::vector<Sample> testImgs = gen_templates(src, medium);
   // std::vector<Sample> testImgs;

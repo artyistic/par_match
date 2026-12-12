@@ -24,6 +24,6 @@ struct Image {
   std::vector<std::uint8_t> pixels;
 };
 
-std::optional<Image> load_img(const std::string& path);
+std::optional<Image> load_img(const std::string &path);
 bool write_png(const Image &img, const std::string &path);
-Image cut_template(const Image& src, Rect r);
+Image cut_template(const Image &src, Rect r);

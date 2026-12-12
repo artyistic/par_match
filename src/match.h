@@ -19,7 +19,9 @@ void print_match(const MatchResult &m);
 std::uint64_t sad(const Image &src, const Image &templ, std::size_t x,
                   std::size_t y);
 
-std::tuple<uint64_t, uint64_t> sad_pruned(const Image &src, const Image &templ, std::size_t x,
-                         std::size_t y, const std::uint64_t curr_min);
+std::tuple<uint64_t, uint64_t> sad_pruned(const Image &src, const Image &templ,
+                                          std::size_t x, std::size_t y,
+                                          const std::uint64_t curr_min);
 
-std::vector<MatchResult> grid_points(const Image &src, const Image &templ, Rect range, std::double_t pct);
+std::vector<MatchResult> grid_points(const Image &src, const Image &templ,
+                                     Rect range, std::double_t pct);

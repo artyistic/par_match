@@ -20,8 +20,8 @@ std::size_t safe_mul(int x, int y) { return static_cast<std::size_t>(x) * y; }
 // for greyscale now
 bool write_png(const Image &img, const std::string &path) {
   return stbi_write_png(path.c_str(), static_cast<int>(img.w),
-                        static_cast<int>(img.h), GREY_SCALE_COMP, img.pixels.data(),
-                        safe_mul(img.w, GREY_SCALE_COMP));
+                        static_cast<int>(img.h), GREY_SCALE_COMP,
+                        img.pixels.data(), safe_mul(img.w, GREY_SCALE_COMP));
 }
 
 std::optional<Image> load_img(const std::string &path) {

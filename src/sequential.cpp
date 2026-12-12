@@ -30,9 +30,8 @@ MatchResult match_pruned(const Image &src, const Image &templ) {
   const auto rows = src.h - templ.h + 1;
   const auto cols = src.w - templ.w + 1;
 
-  auto pts = grid_points(src, templ, {0,0,rows, cols}, 0.01);
+  auto pts = grid_points(src, templ, {0, 0, rows, cols}, 0.01);
   best_cost = std::ranges::min_element(pts, {}, &MatchResult::cost)->cost;
-
 
   // slide the template over every valid position, row-major
   for (std::size_t y = 0; y < rows; y++) {
@@ -49,7 +48,8 @@ MatchResult match_pruned(const Image &src, const Image &templ) {
   }
 
   // percentage of the exhaustive search's pixel comparisons actually done
-  const double exhaustive = static_cast<double>(rows) * cols * templ.w * templ.h;
+  const double exhaustive =
+      static_cast<double>(rows) * cols * templ.w * templ.h;
   res.pct_compared = 100.0 * static_cast<double>(total_pixels_cnt) / exhaustive;
   return res;
 }

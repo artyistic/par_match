@@ -76,40 +76,49 @@ std::vector<Sample> gen_templates(const Image &src, GenOpts opts) {
 // ---------------------------------------------------------------------------
 
 struct Args {
-  std::string impl = "par";  // "seq" or "par"
-  std::size_t procs = 0;     // 0 = Parlay's default (all hardware threads)
-  std::size_t warmup = 1;    // untimed matcher calls before measuring
-  std::size_t n = 5;         // number of generated samples, each timed once
+  std::string impl = "par"; // "seq" or "par"
+  std::size_t procs = 0;    // 0 = Parlay's default (all hardware threads)
+  std::size_t warmup = 1;   // untimed matcher calls before measuring
+  std::size_t n = 5;        // number of generated samples, each timed once
 };
 
 void usage(const char *prog) {
-  std::fprintf(stderr,
-               "usage: %s -impl seq|par [-procs P] [-warmup W] [-n N]\n"
-               "  -impl    matcher to run (seq or par)\n"
-               "  -procs   Parlay worker count, par only (default: all cores)\n"
-               "  -warmup  untimed matcher calls before measuring (default 1)\n"
-               "  -n       number of template samples, each timed once (default 5)\n",
-               prog);
+  std::fprintf(
+      stderr,
+      "usage: %s -impl seq|par [-procs P] [-warmup W] [-n N]\n"
+      "  -impl    matcher to run (seq or par)\n"
+      "  -procs   Parlay worker count, par only (default: all cores)\n"
+      "  -warmup  untimed matcher calls before measuring (default 1)\n"
+      "  -n       number of template samples, each timed once (default 5)\n",
+      prog);
 }
 
 std::optional<Args> parse_args(int argc, char **argv) {
   Args a;
   for (int i = 1; i < argc; i++) {
     std::string flag = argv[i];
-    if (i + 1 >= argc) return std::nullopt;  // every flag needs a value
+    if (i + 1 >= argc)
+      return std::nullopt; // every flag needs a value
     std::string val = argv[++i];
     try {
-      if (flag == "-impl") a.impl = val;
-      else if (flag == "-procs") a.procs = std::stoul(val);
-      else if (flag == "-warmup") a.warmup = std::stoul(val);
-      else if (flag == "-n") a.n = std::stoul(val);
-      else return std::nullopt;  // unknown flag
+      if (flag == "-impl")
+        a.impl = val;
+      else if (flag == "-procs")
+        a.procs = std::stoul(val);
+      else if (flag == "-warmup")
+        a.warmup = std::stoul(val);
+      else if (flag == "-n")
+        a.n = std::stoul(val);
+      else
+        return std::nullopt; // unknown flag
     } catch (const std::exception &) {
-      return std::nullopt;  // value wasn't a number
+      return std::nullopt; // value wasn't a number
     }
   }
-  if (a.impl != "seq" && a.impl != "par") return std::nullopt;
-  if (a.n == 0) return std::nullopt;
+  if (a.impl != "seq" && a.impl != "par")
+    return std::nullopt;
+  if (a.n == 0)
+    return std::nullopt;
   return a;
 }
 
@@ -122,8 +131,10 @@ using MatchFn = MatchResult (*)(const Image &, const Image &);
 // For exact crops: cost must be 0, and the position must be the truth or an
 // earlier (in row-major scan order) position that also has cost 0 (a tie).
 bool check_result(const Image &src, const Sample &s, const MatchResult &m) {
-  if (m.cost != 0) return false;
-  if (m.x == s.truth.x && m.y == s.truth.y) return true;
+  if (m.cost != 0)
+    return false;
+  if (m.x == s.truth.x && m.y == s.truth.y)
+    return true;
   bool earlier = m.y < s.truth.y || (m.y == s.truth.y && m.x < s.truth.x);
   return earlier && sad(src, s.templ, m.x, m.y) == 0;
 }
@@ -163,8 +174,10 @@ int main(int argc, char **argv) {
   MatchFn fn = (args.impl == "seq") ? match_pruned : par_match;
 
   std::printf("impl=%s", args.impl.c_str());
-  if (args.impl == "par") std::printf(" workers=%zu", par_num_workers());
-  std::printf(" n=%zu warmup=%zu image=%zux%zu\n", args.n, args.warmup, src.w, src.h);
+  if (args.impl == "par")
+    std::printf(" workers=%zu", par_num_workers());
+  std::printf(" n=%zu warmup=%zu image=%zux%zu\n", args.n, args.warmup, src.w,
+              src.h);
   std::fflush(stdout);
 
   // Warm-up: untimed calls on the first sample.
@@ -189,12 +202,12 @@ int main(int argc, char **argv) {
     times_ms.push_back(ms);
 
     bool ok = check_result(src, s, m);
-    if (!ok) failures++;
+    if (!ok)
+      failures++;
 
-    std::printf("sample %3zu (%zux%zu): %10.3f ms  %s\n", i, s.truth.w, s.truth.h, ms,
-                ok ? "ok" : "MISMATCH");
-    
- 
+    std::printf("sample %3zu (%zux%zu): %10.3f ms  %s\n", i, s.truth.w,
+                s.truth.h, ms, ok ? "ok" : "MISMATCH");
+
     std::printf("percentage=%.2f%%\n", m.pct_compared);
     print_match(m);
     if (!ok) {
@@ -203,14 +216,17 @@ int main(int argc, char **argv) {
       std::printf("\tresult: ");
       print_match(m);
     }
-    std::fflush(stdout);  // show progress immediately, even when piped to a file
+    std::fflush(stdout); // show progress immediately, even when piped to a file
   }
 
   // Summary.
   double min_t = *std::min_element(times_ms.begin(), times_ms.end());
   double max_t = *std::max_element(times_ms.begin(), times_ms.end());
-  double mean_t = std::accumulate(times_ms.begin(), times_ms.end(), 0.0) / times_ms.size();
-  std::printf("min %.3f ms | max %.3f ms | mean %.3f ms\n", min_t, max_t, mean_t);
-  std::printf("check: %zu/%zu passed\n", samples.size() - failures, samples.size());
+  double mean_t =
+      std::accumulate(times_ms.begin(), times_ms.end(), 0.0) / times_ms.size();
+  std::printf("min %.3f ms | max %.3f ms | mean %.3f ms\n", min_t, max_t,
+              mean_t);
+  std::printf("check: %zu/%zu passed\n", samples.size() - failures,
+              samples.size());
   return failures == 0 ? 0 : 1;
 }
