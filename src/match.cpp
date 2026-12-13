@@ -8,10 +8,9 @@
 #include <cstdio>
 
 void print_match(const MatchResult &m) {
-  std::printf(
-      "Match(x=%zu, y=%zu, percentage_pixel_counted=%.2f%%, cost=%" PRIu64
-      ")\n",
-      m.x, m.y, m.pct_compared, m.cost);
+  std::printf("Match(x=%zu, y=%zu, percentage_pixel_counted=%" PRIu64
+              ", cost=%" PRIu64 ")\n",
+              m.x, m.y, m.pxl_cnt, m.cost);
 }
 
 std::uint64_t sad(const Image &src, const Image &templ, std::size_t x,
@@ -59,13 +58,15 @@ sad_pruned(const Image &src, const Image &templ, std::size_t x, std::size_t y,
   return {total, w * h};
 }
 
-// Evaluates the exact SAD at an evenly spaced 2D grid of candidate positions.
+// Evaluates an evenly spaced 2D grid of candidate positions, pruning with the
+// smaller of `bound` and the best cost found so far.
 // `range` is the region of top-left positions to sample (x, y offset; w, h
 // counts), and must lie within the valid positions: x + w <= src.w - templ.w +
 // 1, and likewise for y. `frac` is the fraction of positions to sample, in (0,
-// 1].
-std::vector<MatchResult> grid_points(const Image &src, const Image &templ,
-                                     Rect range, double frac) {
+// 1]; frac = 1 visits every position. `bound` must be an achieved cost (or the
+// maximum, for no initial pruning).
+MatchResult grid_points(const Image &src, const Image &templ, Rect range,
+                        double frac, std::uint64_t bound) {
   assert(frac > 0 && frac <= 1);
   assert(range.w >= 1 && range.h >= 1);
   assert(range.x + range.w <= src.w - templ.w + 1);
@@ -83,13 +84,20 @@ std::vector<MatchResult> grid_points(const Image &src, const Image &templ,
   const auto step_x = range.w / count_w;
   const auto step_y = range.h / count_h;
 
-  std::vector<MatchResult> pts;
-  pts.reserve((count_w + 1) * (count_h + 1)); // rounding can add one row/column
+  MatchResult res;
 
   for (auto y = range.y; y < range.y + range.h; y += step_y) {
     for (auto x = range.x; x < range.x + range.w; x += step_x) {
-      pts.push_back({x, y, sad(src, templ, x, y)});
+      // Prune with whichever is tighter: the bound passed in, or our own best.
+      const auto prune_at = std::min(bound, res.cost);
+      auto [curr_sad, pxl_cnt] = sad_pruned(src, templ, x, y, prune_at);
+      res.pxl_cnt += pxl_cnt;
+      if (curr_sad < res.cost) {
+        res.x = x;
+        res.y = y;
+        res.cost = curr_sad;
+      }
     }
   }
-  return pts;
+  return res;
 }

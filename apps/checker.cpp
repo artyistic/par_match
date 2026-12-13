@@ -34,6 +34,15 @@ struct GenOpts {
   std::size_t seed = 42;
 };
 
+double calculate_pct(const Image &src, const Image &templ,
+                     std::uint64_t pxl_cnt) {
+  const auto rows = src.h - templ.h + 1;
+  const auto cols = src.w - templ.w + 1;
+  const double exhaustive =
+      static_cast<double>(rows) * cols * templ.w * templ.h;
+  return 100.0 * static_cast<double>(pxl_cnt) / exhaustive;
+}
+
 void print_rect(const Rect &r) {
   std::printf("Rect(x=%zu, y=%zu, w=%zu, h=%zu)\n", r.x, r.y, r.w, r.h);
 }
@@ -208,7 +217,7 @@ int main(int argc, char **argv) {
     std::printf("sample %3zu (%zux%zu): %10.3f ms  %s\n", i, s.truth.w,
                 s.truth.h, ms, ok ? "ok" : "MISMATCH");
 
-    std::printf("percentage=%.2f%%\n", m.pct_compared);
+    std::printf("percentage=%.2f%%\n", calculate_pct(src, s.templ, m.pxl_cnt));
     print_match(m);
     if (!ok) {
       std::printf("\ttruth:  ");

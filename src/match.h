@@ -4,12 +4,13 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <limits>
 
 struct MatchResult {
   std::size_t x = 0;
   std::size_t y = 0;
-  std::uint64_t cost = 0;
-  double pct_compared = 0;
+  std::uint64_t cost = std::numeric_limits<std::uint64_t>::max();
+  std::uint64_t pxl_cnt = 0;
 };
 
 void print_match(const MatchResult &m);
@@ -23,5 +24,5 @@ std::tuple<uint64_t, uint64_t> sad_pruned(const Image &src, const Image &templ,
                                           std::size_t x, std::size_t y,
                                           const std::uint64_t curr_min);
 
-std::vector<MatchResult> grid_points(const Image &src, const Image &templ,
-                                     Rect range, std::double_t pct);
+MatchResult grid_points(const Image &src, const Image &templ, Rect range,
+                        std::double_t frac, std::uint64_t bound);

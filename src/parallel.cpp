@@ -5,7 +5,6 @@
 #include <parlay/primitives.h>
 #include <parlay/sequence.h>
 
-
 std::size_t par_num_workers() { return parlay::num_workers(); };
 // One candidate's result, as reduced: cost, flat index within the range, pixels
 // compared.
@@ -27,28 +26,25 @@ auto candidate_monoid = parlay::binary_op(
     Candidate{}); // identity: max cost, max index, 0 pixels
 
 MatchResult rec_par_match(const Image &src, const Image &templ, Rect range) {
-  const auto cols = range.w;
-  const auto rows = range.h;
-  const auto size = cols * rows;
+  const auto w = range.w;
+  const auto r = range.h;
+  const auto size = w * r;
 
   // Seed the bound from a grid of exact costs within this range.
-  auto pts = grid_points(src, templ, {range.x, range.y, cols, rows}, 0.01);
-  const auto best_cost =
-      std::ranges::min_element(pts, {}, &MatchResult::cost)->cost;
+  auto ms = grid_points(src, templ, {range.x, range.y, w, r}, 0.01,
+                        std::numeric_limits<std::uint64_t>::max());
 
   auto f = [&](std::size_t i) {
-    const std::size_t x = range.x + i % cols;
-    const std::size_t y = range.y + i / cols;
-    auto [curr_sad, pxl_cnt] = sad_pruned(src, templ, x, y, best_cost);
+    const std::size_t x = range.x + i % w;
+    const std::size_t y = range.y + i / w;
+    auto [curr_sad, pxl_cnt] = sad_pruned(src, templ, x, y, ms.cost);
     return Candidate{curr_sad, i, pxl_cnt};
   };
   auto results = parlay::tabulate(size, f, 0);
   Candidate best = parlay::reduce(results, candidate_monoid);
 
-  const double exhaustive = static_cast<double>(size) * templ.w * templ.h;
-  return MatchResult{range.x + best.idx % cols, range.y + best.idx / cols,
-                     best.cost,
-                     100.0 * static_cast<double>(best.pxl_cnt) / exhaustive};
+  return MatchResult{range.x + best.idx % w, range.y + best.idx / w,
+                     best.cost, best.pxl_cnt};
 }
 
 MatchResult par_match(const Image &src, const Image &templ) {
