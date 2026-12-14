@@ -180,7 +180,7 @@ int main(int argc, char **argv) {
   };
   std::vector<Sample> samples = gen_templates(src, opts);
 
-  MatchFn fn = (args.impl == "seq") ? match_pruned : par_match;
+  MatchFn fn = (args.impl == "seq") ? match_pruned_rec : par_match;
 
   std::printf("impl=%s", args.impl.c_str());
   if (args.impl == "par")
@@ -218,7 +218,7 @@ int main(int argc, char **argv) {
                 s.truth.h, ms, ok ? "ok" : "MISMATCH");
 
     std::printf("percentage=%.2f%%\n", calculate_pct(src, s.templ, m.pxl_cnt));
-    print_match(m);
+
     if (!ok) {
       std::printf("\ttruth:  ");
       print_rect(s.truth);

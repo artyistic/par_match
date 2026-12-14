@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -13,6 +14,8 @@ struct Rect {
   std::size_t w = 0;
   std::size_t h = 0;
 };
+
+std::array<Rect, 4> split_quadrants(const Rect &range);
 
 void print_rect(const Rect &r);
 // Image represented by

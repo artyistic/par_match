@@ -8,9 +8,17 @@
 #include <cstdio>
 
 void print_match(const MatchResult &m) {
-  std::printf("Match(x=%zu, y=%zu, percentage_pixel_counted=%" PRIu64
-              ", cost=%" PRIu64 ")\n",
+  std::printf("Match(x=%zu, y=%zu, pixel_counted=%" PRIu64 ", cost=%" PRIu64
+              ")\n",
               m.x, m.y, m.pxl_cnt, m.cost);
+}
+
+bool better(const MatchResult &a, const MatchResult &b) {
+  if (a.cost != b.cost)
+    return a.cost < b.cost;
+  if (a.y != b.y)
+    return a.y < b.y;
+  return a.x < b.x;
 }
 
 std::uint64_t sad(const Image &src, const Image &templ, std::size_t x,

@@ -15,6 +15,8 @@ struct MatchResult {
 
 void print_match(const MatchResult &m);
 
+bool better(const MatchResult &a, const MatchResult &b);
+
 // starting at (x, y), sad computes the absolute diff of each pixels in src and
 // templ returns the sum of absolute difference
 std::uint64_t sad(const Image &src, const Image &templ, std::size_t x,

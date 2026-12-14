@@ -5,6 +5,7 @@
 #include "stb_image.h"
 
 #include "image.h"
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -14,6 +15,21 @@
 #include <vector>
 
 const int GREY_SCALE_COMP = 1;
+
+std::array<Rect, 4> split_quadrants(const Rect &range) {
+  assert(range.w >= 2 && range.h >= 2);
+
+  const auto mid_w = range.w / 2;
+  const auto mid_h = range.h / 2;
+
+  return {{
+      {range.x, range.y, mid_w, mid_h},                   // top-left
+      {range.x + mid_w, range.y, range.w - mid_w, mid_h}, // top-right
+      {range.x, range.y + mid_h, mid_w, range.h - mid_h}, // bottom-left
+      {range.x + mid_w, range.y + mid_h, range.w - mid_w,
+       range.h - mid_h}, // bottom-right
+  }};
+}
 
 std::size_t safe_mul(int x, int y) { return static_cast<std::size_t>(x) * y; }
 
