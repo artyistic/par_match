@@ -1,0 +1,204 @@
+impl=par workers=8 n=100 warmup=1 image=1920x1280
+sample   0 (100x100):    269.540 ms  ok
+percentage=11.98%
+sample   1 (100x100):     27.469 ms  ok
+percentage=0.34%
+sample   2 (100x100):    515.890 ms  ok
+percentage=24.78%
+sample   3 (100x100):    272.588 ms  ok
+percentage=11.87%
+sample   4 (100x100):    672.263 ms  ok
+percentage=34.23%
+sample   5 (100x100):    260.560 ms  ok
+percentage=11.22%
+sample   6 (100x100):    277.069 ms  ok
+percentage=12.50%
+sample   7 (100x100):    304.938 ms  ok
+percentage=15.00%
+sample   8 (100x100):    472.437 ms  ok
+percentage=22.31%
+sample   9 (100x100):    103.352 ms  ok
+percentage=5.06%
+sample  10 (100x100):    153.204 ms  ok
+percentage=6.79%
+sample  11 (100x100):    204.962 ms  ok
+percentage=9.61%
+sample  12 (100x100):    130.240 ms  ok
+percentage=6.13%
+sample  13 (100x100):    243.561 ms  ok
+percentage=11.69%
+sample  14 (100x100):    185.110 ms  ok
+percentage=8.81%
+sample  15 (100x100):    616.905 ms  ok
+percentage=31.07%
+sample  16 (100x100):    311.107 ms  ok
+percentage=14.85%
+sample  17 (100x100):     70.934 ms  ok
+percentage=1.64%
+sample  18 (100x100):    269.232 ms  ok
+percentage=11.80%
+sample  19 (100x100):    618.760 ms  ok
+percentage=30.51%
+sample  20 (100x100):    203.909 ms  ok
+percentage=8.98%
+sample  21 (100x100):    248.488 ms  ok
+percentage=12.19%
+sample  22 (100x100):    351.486 ms  ok
+percentage=15.94%
+sample  23 (100x100):    587.784 ms  ok
+percentage=28.73%
+sample  24 (100x100):     92.766 ms  ok
+percentage=4.05%
+sample  25 (100x100):    498.886 ms  ok
+percentage=23.71%
+sample  26 (100x100):    673.146 ms  ok
+percentage=33.99%
+sample  27 (100x100):    148.572 ms  ok
+percentage=4.43%
+sample  28 (100x100):    111.209 ms  ok
+percentage=4.44%
+sample  29 (100x100):    622.508 ms  ok
+percentage=29.97%
+sample  30 (100x100):    334.950 ms  ok
+percentage=16.15%
+sample  31 (100x100):     29.998 ms  ok
+percentage=0.89%
+sample  32 (100x100):    212.397 ms  ok
+percentage=8.02%
+sample  33 (100x100):    664.868 ms  ok
+percentage=33.01%
+sample  34 (100x100):    615.372 ms  ok
+percentage=28.92%
+sample  35 (100x100):    216.028 ms  ok
+percentage=8.52%
+sample  36 (100x100):    381.130 ms  ok
+percentage=16.63%
+sample  37 (100x100):    258.104 ms  ok
+percentage=11.18%
+sample  38 (100x100):    177.427 ms  ok
+percentage=7.32%
+sample  39 (100x100):    630.145 ms  ok
+percentage=29.73%
+sample  40 (100x100):    521.981 ms  ok
+percentage=24.34%
+sample  41 (100x100):     80.927 ms  ok
+percentage=0.52%
+sample  42 (100x100):     38.617 ms  ok
+percentage=1.33%
+sample  43 (100x100):    267.921 ms  ok
+percentage=12.51%
+sample  44 (100x100):    161.981 ms  ok
+percentage=6.99%
+sample  45 (100x100):   1041.959 ms  ok
+percentage=49.58%
+sample  46 (100x100):    315.055 ms  ok
+percentage=13.43%
+sample  47 (100x100):    849.417 ms  ok
+percentage=39.90%
+sample  48 (100x100):    359.807 ms  ok
+percentage=15.64%
+sample  49 (100x100):    644.573 ms  ok
+percentage=29.41%
+sample  50 (100x100):    642.319 ms  ok
+percentage=29.85%
+sample  51 (100x100):     66.213 ms  ok
+percentage=2.43%
+sample  52 (100x100):    232.548 ms  ok
+percentage=9.61%
+sample  53 (100x100):    776.935 ms  ok
+percentage=36.83%
+sample  54 (100x100):    399.240 ms  ok
+percentage=17.65%
+sample  55 (100x100):    822.128 ms  ok
+percentage=38.90%
+sample  56 (100x100):    840.486 ms  ok
+percentage=39.49%
+sample  57 (100x100):    372.398 ms  ok
+percentage=15.98%
+sample  58 (100x100):    421.984 ms  ok
+percentage=18.53%
+sample  59 (100x100):    742.589 ms  ok
+percentage=34.44%
+sample  60 (100x100):    411.100 ms  ok
+percentage=18.19%
+sample  61 (100x100):    247.690 ms  ok
+percentage=10.50%
+sample  62 (100x100):    120.524 ms  ok
+percentage=4.67%
+sample  63 (100x100):    585.100 ms  ok
+percentage=27.08%
+sample  64 (100x100):    534.696 ms  ok
+percentage=24.63%
+sample  65 (100x100):     48.686 ms  ok
+percentage=1.65%
+sample  66 (100x100):     30.715 ms  ok
+percentage=0.85%
+sample  67 (100x100):    257.098 ms  ok
+percentage=11.67%
+sample  68 (100x100):    472.607 ms  ok
+percentage=21.44%
+sample  69 (100x100):    919.280 ms  ok
+percentage=42.82%
+sample  70 (100x100):    431.948 ms  ok
+percentage=18.59%
+sample  71 (100x100):    596.351 ms  ok
+percentage=26.98%
+sample  72 (100x100):    438.288 ms  ok
+percentage=19.28%
+sample  73 (100x100):    292.295 ms  ok
+percentage=12.63%
+sample  74 (100x100):    162.396 ms  ok
+percentage=6.63%
+sample  75 (100x100):    357.438 ms  ok
+percentage=15.70%
+sample  76 (100x100):    675.236 ms  ok
+percentage=31.03%
+sample  77 (100x100):    186.452 ms  ok
+percentage=7.91%
+sample  78 (100x100):   1012.484 ms  ok
+percentage=47.11%
+sample  79 (100x100):    921.918 ms  ok
+percentage=43.10%
+sample  80 (100x100):    296.622 ms  ok
+percentage=12.05%
+sample  81 (100x100):    567.686 ms  ok
+percentage=25.38%
+sample  82 (100x100):    328.160 ms  ok
+percentage=14.11%
+sample  83 (100x100):    809.868 ms  ok
+percentage=37.48%
+sample  84 (100x100):    294.415 ms  ok
+percentage=13.25%
+sample  85 (100x100):    232.828 ms  ok
+percentage=10.02%
+sample  86 (100x100):    876.622 ms  ok
+percentage=40.82%
+sample  87 (100x100):    901.785 ms  ok
+percentage=41.98%
+sample  88 (100x100):    433.130 ms  ok
+percentage=19.59%
+sample  89 (100x100):    224.185 ms  ok
+percentage=8.16%
+sample  90 (100x100):    251.096 ms  ok
+percentage=10.34%
+sample  91 (100x100):    437.053 ms  ok
+percentage=19.49%
+sample  92 (100x100):    307.541 ms  ok
+percentage=11.76%
+sample  93 (100x100):    296.030 ms  ok
+percentage=11.40%
+sample  94 (100x100):    334.958 ms  ok
+percentage=14.27%
+sample  95 (100x100):    320.635 ms  ok
+percentage=13.72%
+sample  96 (100x100):    414.124 ms  ok
+percentage=17.59%
+sample  97 (100x100):    330.250 ms  ok
+percentage=14.58%
+sample  98 (100x100):    283.087 ms  ok
+percentage=11.12%
+sample  99 (100x100):    972.839 ms  ok
+percentage=43.88%
+min 27.469 ms | max 1041.959 ms | mean 402.536 ms
+mean work 18.30% of exhaustive
+check: 100/100 passed

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <tuple>
 
 void print_match(const MatchResult &m) {
   std::printf("Match(x=%zu, y=%zu, pixel_counted=%" PRIu64 ", cost=%" PRIu64

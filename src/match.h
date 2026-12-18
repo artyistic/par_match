@@ -1,5 +1,6 @@
 #pragma once
 #include "image.h"
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -28,3 +29,7 @@ std::tuple<uint64_t, uint64_t> sad_pruned(const Image &src, const Image &templ,
 
 MatchResult grid_points(const Image &src, const Image &templ, Rect range,
                         std::double_t frac, std::uint64_t bound);
+
+MatchResult grid_points_shared(const Image &src, const Image &templ, Rect range,
+                        double frac, std::uint64_t bound,
+                        std::atomic<std::uint64_t> *shared);

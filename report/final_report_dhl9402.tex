@@ -1,0 +1,98 @@
+\documentclass[12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage[compact]{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xurl}   % load after hyperref if you use it
+
+
+\urlstyle{same}
+\setlist{nosep, leftmargin=*}
+\titlespacing*{\section}{0pt}{1.2ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.9ex}{0.4ex}
+\setlength{\parskip}{0.6ex}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+\begin{document}
+
+{\Large\bfseries Parallel Template Matching\par}
+\vspace{0.4ex}
+Dennis Leung (dhl9402@nyu.edu)\\
+November 15, 2026
+
+\section{Introduction and motivation}
+
+Template matching is a method for locating a template image within a larger
+image.\footnote{OpenCV, \emph{Template Matching}.
+\url{https://docs.opencv.org/5.0/py_tutorials/py_imgproc/py_template_matching/py_template_matching.html}}
+The problem is well studied, and widely used libraries such as OpenCV and
+scikit-image\footnote{scikit-image, \emph{Template Matching}.
+\url{https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_template.html}}
+provide implementations.
+
+Exhaustive search evaluates $(W - w + 1)(H - h + 1)$ positions at $wh$
+pixel comparisons each (roughly $4 \times 10^{11}$ operations for a
+12-megapixel image and a $200 \times 200$ template), which makes it a natural
+candidate for multicore parallelism.
+
+\section{Problem description}
+
+Given a search image and a smaller template, find the position in the
+search image where the template matches best.
+
+\subsection{Input and output}
+
+\textbf{Input:} Two 8-bit grayscale images, each given as its width, its
+height, and a flat row-major array of pixel values in $[0, 255]$: a search
+image $S$ of size $W \times H$, and a template $T$ of size $w \times h$, with
+$1 \le w \le W$ and $1 \le h \le H$.
+
+\textbf{Output:} The best position $(x^*, y^*)$, the integer coordinates of
+the template's top-left corner within $S$, with $0 \le x^* \le W - w$ and
+$0 \le y^* \le H - h$, together with its cost $C(x^*, y^*)$ and the percentage
+of pixels evaluated compared to the brute force solution.
+
+\textbf{Cost:} The cost of a position is the sum of absolute differences (SAD).
+
+\section{Parallel implementation}
+
+\subsection{The algorithm}
+Since brute force is incredibly inefficient, the algorithm focuses on pruning
+the search so each SAD evaluation can be pruned early.
+
+The algorithm first sample a grid of points with \verb|grid_points_par|
+to calculate a small percentage of SAD. This produces a prune value to be used
+later. The parallel implementation then recursively split the search region \verb|Rect| in 4 with
+\verb|split_quadrants| tightening the pruning bound with sampling, and eventually
+bottoms out by running the SAD calculation with a local pruning bound.
+
+The parallelization in this algorithm is at the quadrant splitting, the sampling,
+and the final evaluation of SAD. Additionally, the algorithm uses a weak shared atomic
+variable to share the lowest bound across the parallelism. The shared variable introduces
+nondeterminism since it relies on the execution order to optimistic compare and swap
+the bound, this is therefore an approximation of the bound tightening in a sequential
+loop.
+
+\subsection{Problems faced and solutions}
+Much of the difficulty of this problem is realizing where the irregular work can come from.
+The sequential algorithm is painfully sequential and pruning makes the parallelizing less obvious.
+Before settling into the recursively branching and pruning, I have spent a while trying to just recursively sample instead to produce one best cost to be used in a parallel search. In hindsight,
+this is obviously less efficient since while the pruning value are being tightened at each sub-quadrants, there would be unneccesary time wasted used to wait for the final value to be produced.
+Therefore, some time was spent wondering why the recursive sampling might not produce an improvement compared to simple sampling at the top level. Once I realized the final pruned search should be done at the base case, the sampling shows improvement.
+
+Another problem is on comparing the work done. I initially focused a lot on the completion time of the each samples. This hid a lot of the problems from me, namely the problem where recursive sampling was not contributing to a lower time. Upon inspecting the work, which is represented by the number of pixels compared, I was able to pin down the problem since the work is being decreased, while the time will not go down. This ultimately made me switch to the recursive branch and prune strategy.
+
+\section{Evaluation}
+\subsection{Correctness}
+The correctness of the algorithm is evaluated by the checker. The checker randomly sample points on the source image and produced fix-sized cropped image as the template. These samples will then have a ground truth of cost and location, which are used to evaluate the correctness of the algorithm. The algorithm must produce the correct position and cost equal to zero to pass the correctness check.
+
+\subsection{Performances}
+The performance of the algorithm is compared against a sequential, recursive sampling, pruning version of the algorithm. Compared to the sequential version, the parallel algorithm, ran on one core, is 11\% slower. The self speedup is decent, since a lot of the work is independent. Plot is shown below.
+
+\end{document}

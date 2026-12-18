@@ -6,9 +6,12 @@
 #include <cassert>
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <functional>
+#include <map>
 #include <numeric>
 #include <optional>
 #include <random>
@@ -85,21 +88,66 @@ std::vector<Sample> gen_templates(const Image &src, GenOpts opts) {
 // ---------------------------------------------------------------------------
 
 struct Args {
-  std::string impl = "par"; // "seq" or "par"
-  std::size_t procs = 0;    // 0 = Parlay's default (all hardware threads)
-  std::size_t warmup = 1;   // untimed matcher calls before measuring
-  std::size_t n = 5;        // number of generated samples, each timed once
+  std::string impl = "par";
+  std::size_t procs = 0;              // 0 = Parlay's default (all hardware threads)
+  std::size_t warmup = 1;             // untimed matcher calls before measuring
+  std::size_t n = 5;                  // number of generated samples, each timed once
+  std::uint64_t sample_bound = 1000;  // par_rec: stop sampling at tiles this small
 };
 
+// ---------------------------------------------------------------------------
+// Implementations
+// ---------------------------------------------------------------------------
+
+using MatchFn = std::function<MatchResult(const Image &, const Image &)>;
+
+struct Impl {
+  MatchFn fn;
+  bool parallel; // uses Parlay: honours -procs and reports worker count
+  const char *desc;
+};
+
+// To add an implementation, add one entry here. The table is built from the
+// parsed arguments, so an entry can pass extra settings (like sample_bound)
+// to its matcher through a lambda.
+std::map<std::string, Impl> make_impls(const Args &a) {
+  return {
+      {"seq_rec",
+       {match_pruned_rec, false, "sequential pruned, recursive sampling"}},
+      {"par",
+       {par_no_rec_sample, true, "parallel pruned, single-level sampling"}},
+      {"par_rec",
+       {[sb = a.sample_bound](const Image &s, const Image &t) {
+          return par_rec_sample(s, t, sb);
+        },
+        true, "parallel pruned, recursive sampling (uses -sample_bound)"}},
+      {"par_bb",
+       {[sb = a.sample_bound](const Image &s, const Image &t) {
+          return par_branch_and_bound(s, t, sb);
+        }, true,
+        "parallel branch and bound with recursive sampling (uses -sample_bound)"}},
+  };
+}
+
 void usage(const char *prog) {
+  std::fprintf(stderr,
+               "usage: %s -impl NAME [-procs P] [-warmup W] [-n N] "
+               "[-sample_bound B]\n"
+               "  -impl          matcher to run, one of:\n",
+               prog);
+  for (const auto &[name, impl] : make_impls(Args{})) {
+    std::fprintf(stderr, "                   %-8s %s\n", name.c_str(),
+                 impl.desc);
+  }
   std::fprintf(
       stderr,
-      "usage: %s -impl seq|par [-procs P] [-warmup W] [-n N]\n"
-      "  -impl    matcher to run (seq or par)\n"
-      "  -procs   Parlay worker count, par only (default: all cores)\n"
-      "  -warmup  untimed matcher calls before measuring (default 1)\n"
-      "  -n       number of template samples, each timed once (default 5)\n",
-      prog);
+      "  -procs         Parlay worker count, parallel impls only (default: all "
+      "cores)\n"
+      "  -warmup        untimed matcher calls before measuring (default 1)\n"
+      "  -n             number of template samples, each timed once (default "
+      "5)\n"
+      "  -sample_bound  : stop sampling when a tile has at most "
+      "this many positions (default 1000)\n");
 }
 
 std::optional<Args> parse_args(int argc, char **argv) {
@@ -118,14 +166,16 @@ std::optional<Args> parse_args(int argc, char **argv) {
         a.warmup = std::stoul(val);
       else if (flag == "-n")
         a.n = std::stoul(val);
+      else if (flag == "-sample_bound")
+        a.sample_bound = std::stoull(val);
       else
         return std::nullopt; // unknown flag
     } catch (const std::exception &) {
       return std::nullopt; // value wasn't a number
     }
   }
-  if (a.impl != "seq" && a.impl != "par")
-    return std::nullopt;
+  if (make_impls(a).count(a.impl) == 0)
+    return std::nullopt; // unknown implementation
   if (a.n == 0)
     return std::nullopt;
   return a;
@@ -134,8 +184,6 @@ std::optional<Args> parse_args(int argc, char **argv) {
 // ---------------------------------------------------------------------------
 // Checking
 // ---------------------------------------------------------------------------
-
-using MatchFn = MatchResult (*)(const Image &, const Image &);
 
 // For exact crops: cost must be 0, and the position must be the truth or an
 // earlier (in row-major scan order) position that also has cost 0 (a tie).
@@ -155,14 +203,17 @@ int main(int argc, char **argv) {
     return 1;
   }
   Args args = *parsed;
+  const auto impls = make_impls(args);
+  const Impl &impl = impls.at(args.impl);
 
   // Parlay reads PARLAY_NUM_THREADS when its scheduler first starts, so this
   // must happen before any Parlay code runs.
-  if (args.impl == "par" && args.procs > 0) {
+  if (impl.parallel && args.procs > 0) {
     setenv("PARLAY_NUM_THREADS", std::to_string(args.procs).c_str(), 1);
   }
-  if (args.impl == "seq" && args.procs > 0) {
-    std::fprintf(stderr, "note: -procs is ignored for -impl seq\n");
+  if (!impl.parallel && args.procs > 0) {
+    std::fprintf(stderr, "note: -procs is ignored for -impl %s\n",
+                 args.impl.c_str());
   }
 
   std::string path = "./imgs/grey/artemis.jpg";
@@ -180,35 +231,40 @@ int main(int argc, char **argv) {
   };
   std::vector<Sample> samples = gen_templates(src, opts);
 
-  MatchFn fn = (args.impl == "seq") ? match_pruned_rec : par_match;
-
   std::printf("impl=%s", args.impl.c_str());
-  if (args.impl == "par")
+  if (impl.parallel)
     std::printf(" workers=%zu", par_num_workers());
+  if (args.impl == "par_rec")
+    std::printf(" sample_bound=%llu",
+                static_cast<unsigned long long>(args.sample_bound));
   std::printf(" n=%zu warmup=%zu image=%zux%zu\n", args.n, args.warmup, src.w,
               src.h);
   std::fflush(stdout);
 
   // Warm-up: untimed calls on the first sample.
   for (std::size_t r = 0; r < args.warmup; r++) {
-    fn(src, samples[0].templ);
+    impl.fn(src, samples[0].templ);
   }
 
   // Timed: each sample matched once; print its time as soon as it finishes.
   using Clock = std::chrono::steady_clock;
   std::vector<double> times_ms;
+  std::vector<double> pcts;
   times_ms.reserve(samples.size());
+  pcts.reserve(samples.size());
   std::size_t failures = 0;
 
   for (std::size_t i = 0; i < samples.size(); i++) {
     const Sample &s = samples[i];
 
     auto t0 = Clock::now();
-    MatchResult m = fn(src, s.templ);
+    MatchResult m = impl.fn(src, s.templ);
     auto t1 = Clock::now();
 
     double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
     times_ms.push_back(ms);
+    double pct = calculate_pct(src, s.templ, m.pxl_cnt);
+    pcts.push_back(pct);
 
     bool ok = check_result(src, s, m);
     if (!ok)
@@ -216,8 +272,7 @@ int main(int argc, char **argv) {
 
     std::printf("sample %3zu (%zux%zu): %10.3f ms  %s\n", i, s.truth.w,
                 s.truth.h, ms, ok ? "ok" : "MISMATCH");
-
-    std::printf("percentage=%.2f%%\n", calculate_pct(src, s.templ, m.pxl_cnt));
+    std::printf("percentage=%.2f%%\n", pct);
 
     if (!ok) {
       std::printf("\ttruth:  ");
@@ -233,8 +288,11 @@ int main(int argc, char **argv) {
   double max_t = *std::max_element(times_ms.begin(), times_ms.end());
   double mean_t =
       std::accumulate(times_ms.begin(), times_ms.end(), 0.0) / times_ms.size();
+  double mean_pct =
+      std::accumulate(pcts.begin(), pcts.end(), 0.0) / pcts.size();
   std::printf("min %.3f ms | max %.3f ms | mean %.3f ms\n", min_t, max_t,
               mean_t);
+  std::printf("mean work %.2f%% of exhaustive\n", mean_pct);
   std::printf("check: %zu/%zu passed\n", samples.size() - failures,
               samples.size());
   return failures == 0 ? 0 : 1;

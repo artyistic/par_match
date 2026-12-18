@@ -87,7 +87,7 @@ int main(void) {
     std::string out_path = "./imgs/test/test_" + std::to_string(i) + ".png";
     write_png(testImgs[i].templ, out_path);
     auto seqGuess = match(src, testImgs[i].templ);
-    auto parGuess = par_match(src, testImgs[i].templ);
+    auto parGuess = par_rec_sample(src, testImgs[i].templ, 1000); //1000 hardcoded
     std::printf("image %zu: \n", i);
     std::printf("truth is: ");
     print_rect(testImgs[i].truth);

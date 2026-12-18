@@ -1,0 +1,6 @@
+min 175.955 ms | max 14451.758 ms | mean 3808.893 ms
+min 29.174 ms | max 5302.976 ms | mean 1101.912 ms
+min 15.838 ms | max 1818.754 ms | mean 478.769 ms
+min 9.815 ms | max 1466.821 ms | mean 294.669 ms
+min 7.109 ms | max 793.701 ms | mean 175.535 ms
+min 4.863 ms | max 635.390 ms | mean 128.845 ms
